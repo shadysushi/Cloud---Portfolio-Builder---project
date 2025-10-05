@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard · PortfolioBuilder{% endblock %}
+{% block content %}
+<h1 class="h4 mb-4">Welcome, {{ current_user.full_name }}</h1>
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h2 class="h5">Profile</h2>
+        <form method="post" action="{{ url_for('dashboard.update_profile') }}">
+          {{ profile_form.hidden_tag() }}
+          <div class="mb-2">{{ profile_form.headline.label(class_='form-label') }}{{ profile_form.headline(class_='form-control', value=profile.headline or '') }}</div>
+          <div class="mb-2">{{ profile_form.summary.label(class_='form-label') }}{{ profile_form.summary(class_='form-control', rows=4, value=profile.summary or '') }}</div>
+          <div class="row">
+            <div class="mb-2 col-md-6">{{ profile_form.location.label(class_='form-label') }}{{ profile_form.location(class_='form-control', value=profile.location or '') }}</div>
+            <div class="mb-2 col-md-6">{{ profile_form.website.label(class_='form-label') }}{{ profile_form.website(class_='form-control', value=profile.website or '') }}</div>
+          </div>
+          <div class="row">
+            <div class="mb-2 col-md-6">{{ profile_form.github.label(class_='form-label') }}{{ profile_form.github(class_='form-control', value=profile.github or '') }}</div>
+            <div class="mb-2 col-md-6">{{ profile_form.linkedin.label(class_='form-label') }}{{ profile_form.linkedin(class_='form-control', value=profile.linkedin or '') }}</div>
+          </div>
+          <div class="row">
+            <div class="mb-2 col-md-6">{{ profile_form.twitter.label(class_='form-label') }}{{ profile_form.twitter(class_='form-control', value=profile.twitter or '') }}</div>
+            <div class="mb-2 col-md-6">{{ profile_form.avatar_url.label(class_='form-label') }}{{ profile_form.avatar_url(class_='form-control', value=profile.avatar_url or '') }}</div>
+          </div>
+          <div class="d-grid">
+            {{ profile_form.submit(class_='btn btn-primary') }}
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+        <h2 class="h5">Skills</h2>
+        <form method="post" action="{{ url_for('dashboard.add_skill') }}" class="row g-2 align-items-end">
+          {{ skill_form.hidden_tag() }}
+          <div class="col-md-7">{{ skill_form.name.label(class_='form-label') }}{{ skill_form.name(class_='form-control') }}</div>
+          <div class="col-md-3">{{ skill_form.proficiency.label(class_='form-label') }}{{ skill_form.proficiency(class_='form-select') }}</div>
+          <div class="col-md-2 d-grid">{{ skill_form.submit(class_='btn btn-outline-primary') }}</div>
+        </form>
+        <ul class="list-group list-group-flush mt-3">
+          {% for skill in skills %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+              <span>{{ skill.name }}
+                <span class="badge text-bg-secondary ms-2">{{ skill.proficiency }}/5</span>
+              </span>
+              <form method="post" action="{{ url_for('dashboard.delete_skill', skill_id=skill.id) }}">
+                <button class="btn btn-sm btn-outline-danger">Delete</button>
+              </form>
+            </li>
+          {% else %}
+            <li class="list-group-item">No skills yet.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+        <h2 class="h5">Education</h2>
+        <form method="post" action="{{ url_for('dashboard.add_education') }}" class="row g-2">
+          {{ education_form.hidden_tag() }}
+          <div class="col-md-4">{{ education_form.school.label(class_='form-label') }}{{ education_form.school(class_='form-control') }}</div>
+          <div class="col-md-4">{{ education_form.degree.label(class_='form-label') }}{{ education_form.degree(class_='form-control') }}</div>
+          <div class="col-md-4">{{ education_form.field.label(class_='form-label') }}{{ education_form.field(class_='form-control') }}</div>
+          <div class="col-md-3">{{ education_form.start_year.label(class_='form-label') }}{{ education_form.start_year(class_='form-control') }}</div>
+          <div class="col-md-3">{{ education_form.end_year.label(class_='form-label') }}{{ education_form.end_year(class_='form-control') }}</div>
+          <div class="col-md-12">{{ education_form.description.label(class_='form-label') }}{{ education_form.description(class_='form-control', rows=2) }}</div>
+          <div class="col-md-12 d-grid">{{ education_form.submit(class_='btn btn-outline-primary') }}</div>
+        </form>
+        <ul class="list-group list-group-flush mt-3">
+          {% for edu in educations %}
+            <li class="list-group-item d-flex justify-content-between">
+              <div>
+                <div class="fw-semibold">{{ edu.school }}</div>
+                <div class="small text-muted">{{ edu.degree }} {{ edu.field }} ({{ edu.start_year }}–{{ edu.end_year or 'Present' }})</div>
+                {% if edu.description %}<div class="mt-1">{{ edu.description }}</div>{% endif %}
+              </div>
+              <form method="post" action="{{ url_for('dashboard.delete_education', edu_id=edu.id) }}">
+                <button class="btn btn-sm btn-outline-danger">Delete</button>
+              </form>
+            </li>
+          {% else %}
+            <li class="list-group-item">No education entries yet.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h2 class="h5">Projects</h2>
+        <form method="post" action="{{ url_for('dashboard.add_project') }}" class="row g-2">
+          {{ project_form.hidden_tag() }}
+          <div class="col-md-6">{{ project_form.title.label(class_='form-label') }}{{ project_form.title(class_='form-control') }}</div>
+          <div class="col-md-6">{{ project_form.tech_stack.label(class_='form-label') }}{{ project_form.tech_stack(class_='form-control') }}</div>
+          <div class="col-md-6">{{ project_form.project_url.label(class_='form-label') }}{{ project_form.project_url(class_='form-control') }}</div>
+          <div class="col-md-6">{{ project_form.repo_url.label(class_='form-label') }}{{ project_form.repo_url(class_='form-control') }}</div>
+          <div class="col-md-12">{{ project_form.description.label(class_='form-label') }}{{ project_form.description(class_='form-control', rows=3) }}</div>
+          <div class="col-md-12 d-grid">{{ project_form.submit(class_='btn btn-outline-primary') }}</div>
+        </form>
+        <ul class="list-group list-group-flush mt-3">
+          {% for project in projects %}
+            <li class="list-group-item">
+              <div class="d-flex justify-content-between align-items-start">
+                <div>
+                  <div class="fw-semibold">{{ project.title }}</div>
+                  {% if project.tech_stack %}<div class="small text-muted">{{ project.tech_stack }}</div>{% endif %}
+                  {% if project.description %}<div class="mt-1">{{ project.description }}</div>{% endif %}
+                  <div class="small mt-1">
+                    {% if project.project_url %}<a href="{{ project.project_url }}" target="_blank">Live</a>{% endif %}
+                    {% if project.repo_url %}<a class="ms-2" href="{{ project.repo_url }}" target="_blank">Repo</a>{% endif %}
+                  </div>
+                </div>
+                <form method="post" action="{{ url_for('dashboard.delete_project', project_id=project.id) }}">
+                  <button class="btn btn-sm btn-outline-danger">Delete</button>
+                </form>
+              </div>
+            </li>
+          {% else %}
+            <li class="list-group-item">No projects yet.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="mt-4">
+  <div class="alert alert-info">
+    Your public portfolio is available at <code>/@{{ current_user.username }}</code>
+  </div>
+</div>
+{% endblock %}

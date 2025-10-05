@@ -1,0 +1,5 @@
+:root{--brand:#5b8def}
+.btn-primary{background-color:var(--brand);border-color:var(--brand)}
+.btn-outline-primary{border-color:var(--brand);color:var(--brand)}
+.btn-outline-primary:hover{background-color:var(--brand);color:#fff}
+.navbar-brand{letter-spacing:.2px}
